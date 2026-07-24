@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "homekinds",
+  "compatibility_date": "2026-07-25",
+  // Cloudflare Pages project. `npm run build` writes the shippable site into
+  // dist/ (see scripts/bundle.mjs); everything else stays out of the deploy.
+  "pages_build_output_dir": "dist"
+}

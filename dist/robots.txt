@@ -1,0 +1,9 @@
+# HomeKinds — https://homekinds.in
+User-agent: *
+Allow: /
+
+# No value in crawling filter permutations of the listing page
+Disallow: /listing.html?*sort=
+Disallow: /*?*budget=
+
+Sitemap: https://homekinds.in/sitemap.xml

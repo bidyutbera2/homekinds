@@ -1,0 +1,13 @@
+{
+  "name": "HomeKinds — Find your Kind of Home",
+  "short_name": "HomeKinds",
+  "description": "Personally inspected, owner-verified PGs, hostels and apartments in Kolkata.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#E85D3D",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
