@@ -1,0 +1,14 @@
+{
+  "name": "homekinds",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HomeKinds — verified PG, hostel and apartment stays in Kolkata. Static marketing site.",
+  "scripts": {
+    "dev": "tailwindcss -i ./src/input.css -o ./css/style.css --watch",
+    "build": "tailwindcss -i ./src/input.css -o ./css/style.css --minify",
+    "serve": "npx --yes serve ."
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

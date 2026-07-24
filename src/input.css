@@ -1,0 +1,1325 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   HomeKinds — custom base
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+body {
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   Page loader
+   ========================================================================== */
+#loader.done {
+  opacity: 0;
+  pointer-events: none;
+}
+.loader-bar i {
+  animation: loadbar 1.2s ease-in-out infinite;
+}
+@keyframes loadbar {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+/* ==========================================================================
+   Entrance & scroll-reveal animations
+   ========================================================================== */
+.hero-in {
+  opacity: 0;
+  transform: translateY(28px);
+  animation: heroIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes heroIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Opacity-only entrance. Used where a transformed ancestor would break
+   position: fixed for descendants (e.g. the listing filter drawers). */
+.fade-in {
+  opacity: 0;
+  animation: fadeIn 0.9s ease forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--rd, 0s);
+}
+[data-reveal].revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.stagger > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stagger.revealed > * {
+  opacity: 1;
+  transform: none;
+}
+.stagger.revealed > :first-child {
+  transition-delay: 0.05s;
+}
+.stagger.revealed > :nth-child(2) {
+  transition-delay: 0.12s;
+}
+.stagger.revealed > :nth-child(3) {
+  transition-delay: 0.19s;
+}
+.stagger.revealed > :nth-child(4) {
+  transition-delay: 0.26s;
+}
+.stagger.revealed > :nth-child(5) {
+  transition-delay: 0.33s;
+}
+.stagger.revealed > :nth-child(6) {
+  transition-delay: 0.4s;
+}
+.stagger.revealed > :nth-child(7) {
+  transition-delay: 0.47s;
+}
+.stagger.revealed > :nth-child(8) {
+  transition-delay: 0.54s;
+}
+.stagger.revealed > :nth-child(9) {
+  transition-delay: 0.61s;
+}
+
+/* ==========================================================================
+   Micro-interactions
+   ========================================================================== */
+.card-lift {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+}
+.card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+
+.btn-press {
+  transition: transform 0.2s ease;
+}
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+.nav-link {
+  position: relative;
+  transition: color 0.3s ease;
+}
+.nav-link:hover {
+  color: #e85d3d;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 2px;
+  width: 0;
+  background: #e85d3d;
+  transition: width 0.3s ease;
+}
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.float-slow {
+  animation: floaty 7s ease-in-out infinite;
+}
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.icon-bob {
+  transition: transform 0.4s ease;
+}
+article:hover .icon-bob {
+  transform: translateY(-5px) rotate(-3deg);
+}
+
+.pulse-soft {
+  animation: pulseSoft 5s ease-in-out infinite;
+}
+@keyframes pulseSoft {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+#header.scrolled {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+}
+
+/* Visible keyboard focus everywhere (was missing) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #e85d3d;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   Hero search field — the field already reads as focused via the caret,
+   so no coloured ring or outline on it.
+   ========================================================================== */
+.hero-search input:focus,
+.hero-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.hero-search:focus-within {
+  border-color: #dcdcdc;
+}
+
+/* ==========================================================================
+   Popular locations (home hero)
+   ========================================================================== */
+.loc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #f3f3f3;
+}
+.loc-ic {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+}
+.loc:hover .loc-ic,
+.loc:focus-visible .loc-ic {
+  transform: translateY(-6px);
+  color: #e85d3d;
+}
+.loc-t {
+  font-size: 16px;
+}
+
+/* ==========================================================================
+   Amenity chips
+   ========================================================================== */
+.am {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #424242;
+}
+.am svg,
+.am svg.am-ic {
+  width: 26px;
+  height: 26px;
+  color: #424242;
+}
+.am .am-plus {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  color: #1c1c1c;
+}
+.am-lg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  text-align: center;
+  color: #1c1c1c;
+}
+.am-lg svg {
+  color: #1c1c1c;
+}
+
+/* ==========================================================================
+   Stay cards — accessible "stretched link" pattern.
+   The whole card is clickable, but the accessible name comes from the
+   heading link rather than an empty overlay anchor.
+   ========================================================================== */
+.stay-card {
+  position: relative;
+}
+.stay-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.stay-link:focus-visible {
+  outline: none;
+}
+.stay-card:focus-within {
+  outline: 3px solid #e85d3d;
+  outline-offset: 3px;
+}
+/* Anything that must stay clickable sits above the stretched link. */
+.stay-card .above-link {
+  position: relative;
+  z-index: 2;
+}
+.stay-card[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   How-it-works steps
+   ========================================================================== */
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  max-width: 190px;
+  color: #1c1c1c;
+}
+.step-ic,
+.step-t {
+  color: #1c1c1c;
+}
+.step-t {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.step-dash {
+  flex: 1;
+  height: 0;
+  margin-top: 24px;
+  border-top: 2.5px dashed #e85d3d;
+  opacity: 0.55;
+  display: none;
+}
+@media (min-width: 1280px) {
+  .step-dash {
+    display: block;
+    min-width: 48px;
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}
+
+/* ==========================================================================
+   Moving-partner timeline
+   ========================================================================== */
+.timeline,
+.tl-item {
+  position: relative;
+}
+.tl-item {
+  padding-left: 62px;
+  padding-bottom: 46px;
+}
+.tl-item.last {
+  padding-bottom: 0;
+}
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 36px;
+  bottom: 6px;
+  border-left: 2px dashed #e85d3d;
+  opacity: 0.7;
+}
+.tl-item.last::before {
+  display: none;
+}
+.tl-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  background: rgba(232, 93, 61, 0.14);
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+}
+.tl-dot i {
+  width: 14px;
+  height: 14px;
+  background: #e85d3d;
+  border-radius: 9999px;
+}
+
+/* ==========================================================================
+   FAQ accordion
+   ========================================================================== */
+.faq-item {
+  border-bottom: 1px solid #e4e4e4;
+}
+.faq-q {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  text-align: left;
+  padding: 30px 0;
+  font-size: 22px;
+  line-height: 1.35;
+  color: #222;
+  font-weight: 500;
+}
+@media (min-width: 768px) {
+  .faq-q {
+    font-size: 28px;
+    padding: 36px 0;
+  }
+}
+.faq-plus {
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: #222;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-item.open .faq-plus {
+  transform: rotate(45deg);
+}
+.faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-item.open .faq-a {
+  grid-template-rows: 1fr;
+}
+.faq-a-in {
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #606060;
+  padding-right: 48px;
+}
+.faq-item.open .faq-a-in {
+  padding-bottom: 34px;
+}
+/* Extra FAQs revealed by "View all FAQs" */
+.faq-item.faq-extra {
+  display: none;
+}
+.faq-list.show-all .faq-item.faq-extra {
+  display: block;
+}
+
+/* ==========================================================================
+   Listing controls — dropdown filters
+   ========================================================================== */
+/* Desktop: the row of filter buttons needs its own stacking context so open
+   menus paint above the cards below them. 30 keeps it *under* the fixed header
+   (z-50) so nothing here can cover the nav.
+   Mobile: no context, so the bottom drawer and its backdrop (z-94/95) can rise
+   above the header as a sheet should. */
+@media (min-width: 768px) {
+  .filters-row {
+    position: relative;
+    z-index: 30;
+  }
+}
+.fdd {
+  position: relative;
+}
+.fdd.open {
+  z-index: 60;
+}
+.fdd-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid #b1b1b1;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 16px;
+  color: #1c1c1c;
+  white-space: nowrap;
+  transition: border-color 0.3s ease;
+}
+@media (min-width: 768px) {
+  .fdd-btn {
+    height: 60px;
+    padding: 0 24px;
+  }
+}
+.fdd-btn:hover,
+.fdd.open .fdd-btn {
+  border-color: #e85d3d;
+}
+.fdd-btn svg {
+  transition: transform 0.3s ease;
+}
+.fdd.open .fdd-btn svg.chev {
+  transform: rotate(180deg);
+}
+.fdd-menu {
+  position: absolute;
+  z-index: 70;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 240px;
+  padding: 8px;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+.fdd.open .fdd-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+/* On phones every dropdown becomes a bottom drawer.
+   The drawer is *moved to <body>* by JS while open (see main.js), so no
+   ancestor stacking context can trap it behind the cards. */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: rgba(28, 28, 28, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+.sheet-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease;
+}
+
+.fdd-menu.is-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-height: 78vh;
+  overflow-y: auto;
+  z-index: 95;
+  padding: 8px 8px calc(14px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fdd-menu.is-sheet.open {
+  transform: none;
+}
+/* grab handle */
+.fdd-menu.is-sheet::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin: 6px auto 14px;
+  border-radius: 9999px;
+  background: #e0e0e0;
+}
+
+.fdd-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #1c1c1c;
+  text-align: left;
+  transition: background 0.2s ease;
+}
+.fdd-opt:hover {
+  background: #f9f9f9;
+}
+.fdd-opt[aria-checked='true'],
+.fdd-opt[aria-selected='true'] {
+  background: rgba(232, 93, 61, 0.09);
+  font-weight: 600;
+  color: #e85d3d;
+}
+.fdd-sep {
+  margin: 6px 8px;
+  height: 1px;
+  background: #e8e8e8;
+}
+.fdd-clear {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #606060;
+  text-align: left;
+}
+.fdd-clear:hover {
+  background: #f9f9f9;
+  color: #e85d3d;
+}
+
+@media (max-width: 767px) {
+  /* roomier touch targets in a sheet */
+  .fdd-opt {
+    padding: 15px 16px;
+    font-size: 16px;
+  }
+  .fdd-clear {
+    padding: 15px 16px;
+    font-size: 15px;
+    text-align: center;
+  }
+  body.sheet-open {
+    overflow: hidden;
+  }
+}
+
+/* "Show results" — only meaningful in the mobile drawer */
+.fdd-done {
+  display: none;
+}
+@media (max-width: 767px) {
+  .fdd-done {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 15px;
+    border-radius: 16px;
+    background: #e85d3d;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+  }
+}
+
+/* Active-filter pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border-radius: 9999px;
+  background: rgba(232, 93, 61, 0.1);
+  font-size: 14px;
+  font-weight: 600;
+  color: #e85d3d;
+}
+.pill button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: rgba(232, 93, 61, 0.18);
+  transition: background 0.2s ease;
+}
+.pill button:hover {
+  background: #e85d3d;
+  color: #fff;
+}
+
+/* ==========================================================================
+   Social icons (footer)
+   ========================================================================== */
+.soc {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: #fff;
+  color: #1c1c1c;
+  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+.soc:hover {
+  transform: translateY(-4px);
+  background: #e85d3d;
+  color: #fff;
+}
+
+/* ==========================================================================
+   Search overlay (header search icon, all pages)
+   ========================================================================== */
+.search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start; /* otherwise the panel stretches to full height */
+  padding: 12vh 20px 20px;
+  background: rgba(28, 28, 28, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.35s;
+}
+.search-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-width: 767px) {
+  .search-overlay {
+    padding: 0;
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.so-panel {
+  width: 100%;
+  max-width: 680px;
+  max-height: 76vh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  transform: translateY(-18px) scale(0.985);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.search-overlay.open .so-panel {
+  transform: none;
+}
+@media (max-width: 767px) {
+  .so-panel {
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.so-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 18px 22px;
+  border-bottom: 1px solid #e8e8e8;
+}
+.so-ic {
+  width: 24px;
+  height: 24px;
+  color: #8d8d8d;
+  flex-shrink: 0;
+}
+.so-form input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  font-size: 19px;
+  color: #1c1c1c;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.so-form input::placeholder {
+  color: #8d8d8d;
+}
+.so-form input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.so-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: #606060;
+  background: #f3f3f3;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.so-close:hover {
+  background: #e85d3d;
+  color: #fff;
+}
+
+.so-body {
+  padding: 18px 14px 22px;
+  overflow-y: auto;
+}
+.so-hint {
+  padding: 0 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #8d8d8d;
+  text-transform: uppercase;
+}
+.so-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 10px;
+}
+.so-chip {
+  height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid #e8e8e8;
+  background: #f9f9f9;
+  font-size: 15px;
+  color: #1c1c1c;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.so-chip:hover {
+  background: #e85d3d;
+  border-color: #e85d3d;
+  color: #fff;
+}
+/* These all set an explicit `display`, which would otherwise beat
+   preflight's `[hidden] { display: none }` on specificity. */
+.so-chips[hidden],
+.so-results[hidden],
+.so-empty[hidden],
+.so-all[hidden],
+.so-row[hidden] {
+  display: none;
+}
+
+.so-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.so-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  transition: background 0.2s ease;
+}
+.so-row:hover,
+.so-row.active {
+  background: #f9f9f9;
+}
+.so-row img {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.so-row .so-name {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  color: #1c1c1c;
+}
+.so-row .so-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: #606060;
+}
+.so-row mark {
+  background: rgba(232, 93, 61, 0.16);
+  color: inherit;
+  border-radius: 3px;
+}
+.so-row .so-price {
+  margin-left: auto;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c1c1c;
+  white-space: nowrap;
+}
+.so-empty {
+  padding: 18px 14px 6px;
+  font-size: 17px;
+  color: #606060;
+}
+.so-empty a {
+  font-weight: 600;
+  color: #e85d3d;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.so-all {
+  display: block;
+  margin: 8px 10px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f9f9f9;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #e85d3d;
+  transition: background 0.25s ease;
+}
+.so-all:hover {
+  background: rgba(232, 93, 61, 0.1);
+}
+body.search-open {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Details page — sticky booking bar (phones/tablets only; the sticky
+   sidebar card takes over from lg up)
+   ========================================================================== */
+.stay-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  border-top: 1px solid #e8e8e8;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.08);
+}
+/* body gets .has-stay-bar so the footer clears it (no :has() needed) */
+body.has-bottom-bar {
+  padding-bottom: 88px;
+}
+@media (min-width: 1024px) {
+  .stay-bar {
+    display: none;
+  }
+  body.has-bottom-bar {
+    padding-bottom: 0;
+  }
+}
+
+/* Full-width sticky CTA (home, phones/tablets only) */
+.cta-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: #e85d3d;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.12);
+  transition: background 0.25s ease;
+}
+.cta-bar:active {
+  background: #d14a2b;
+}
+@media (min-width: 1024px) {
+  .cta-bar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   "Get a call back" modal
+   ========================================================================== */
+.cb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(28, 28, 28, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+.cb-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease;
+}
+.cb-panel {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  padding: 38px 32px 32px;
+  background: #fff;
+  border-radius: 26px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
+  transform: translateY(16px) scale(0.98);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cb-overlay.open .cb-panel {
+  transform: none;
+}
+@media (max-width: 767px) {
+  .cb-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .cb-panel {
+    max-width: none;
+    border-radius: 26px 26px 0 0;
+    padding: 32px 22px calc(26px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%);
+  }
+}
+.cb-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  color: #606060;
+  background: #f3f3f3;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.cb-close:hover {
+  background: #e85d3d;
+  color: #fff;
+}
+.cb-title {
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 300;
+  color: #222;
+}
+.cb-sub[hidden] {
+  display: none;
+}
+.cb-sub {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #606060;
+}
+.cb-wa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 58px;
+  margin-top: 24px;
+  border-radius: 18px;
+  background: #e85d3d;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  transition: background 0.25s ease;
+}
+.cb-wa:hover {
+  background: #d14a2b;
+}
+.cb-nums {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  margin-top: 14px;
+}
+.cb-nums a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #e85d3d;
+  white-space: nowrap;
+}
+.cb-or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  color: #8d8d8d;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cb-or::before,
+.cb-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e8e8e8;
+}
+.cb-label {
+  display: block;
+  margin: 20px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8d8d8d;
+  text-transform: uppercase;
+}
+.cb-field {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  background: #f9f9f9;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+.cb-field:focus-within {
+  border-color: #b9b9b9;
+  background: #fff;
+}
+.cb-field.invalid {
+  border-color: #e85d3d;
+  background: rgba(232, 93, 61, 0.05);
+}
+.cb-prefix {
+  padding-right: 10px;
+  margin-right: 10px;
+  border-right: 1px solid #e0e0e0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #1c1c1c;
+}
+.cb-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  color: #1c1c1c;
+  background: transparent;
+  border: 0;
+}
+.cb-field input:focus,
+.cb-field input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.cb-error {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e85d3d;
+}
+.cb-error[hidden] {
+  display: none;
+}
+.cb-submit {
+  width: 100%;
+  height: 60px;
+  margin-top: 20px;
+  border-radius: 20px;
+  background: #e85d3d;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  transition: background 0.25s ease;
+}
+.cb-submit:hover {
+  background: #d14a2b;
+}
+.cb-submit[disabled] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.cb-fine {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #8d8d8d;
+  text-align: center;
+}
+.cb-done {
+  text-align: center;
+}
+.cb-done[hidden] {
+  display: none;
+}
+.cb-tick {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 4px auto 20px;
+  border-radius: 9999px;
+  background: rgba(44, 154, 103, 0.12);
+  color: #2c9a67;
+}
+.cb-meanwhile a {
+  font-weight: 600;
+  color: #e85d3d;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+body.cb-open {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Mobile full-screen menu
+   ========================================================================== */
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #2d3639;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
+}
+.menu-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-links {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+}
+.menu-links a,
+.menu-links button {
+  text-align: left;
+  font-size: 44px;
+  line-height: 1.3;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: #fff;
+  padding: 10px 0;
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(0.08s + var(--i) * 0.07s),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(0.08s + var(--i) * 0.07s),
+    color 0.3s ease;
+}
+.menu-overlay.open .menu-links a,
+.menu-links button {
+  text-align: left;
+  opacity: 1;
+  transform: none;
+}
+.menu-links a:hover,
+.menu-links a:active,
+.menu-links button:hover,
+.menu-links button:active {
+  color: #e85d3d;
+}
+.menu-links a.wa {
+  color: #e85d3d;
+  font-weight: 600;
+}
+.menu-foot {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease 0.45s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+}
+.menu-overlay.open .menu-foot {
+  opacity: 1;
+  transform: none;
+}
+body.menu-open {
+  overflow: hidden;
+}
+@media (max-height: 640px) {
+  .menu-links a,
+.menu-links button {
+  text-align: left;
+    font-size: 36px;
+    padding: 7px 0;
+  }
+}
+
+/* ==========================================================================
+   Small-screen tweaks
+   ========================================================================== */
+@media (max-width: 767px) {
+  .step-t {
+    font-size: 14px;
+  }
+  .faq-a-in {
+    padding-right: 12px;
+  }
+  .am-lg {
+    font-size: 14px;
+  }
+  .tl-item {
+    padding-left: 52px;
+    padding-bottom: 36px;
+  }
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .fade-in,
+  .stagger > *,
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .float-slow,
+  .loader-bar i,
+  .pulse-soft {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
