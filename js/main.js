@@ -251,6 +251,19 @@
     const cbTitleEl = cbOverlay.querySelector('[data-cb-title]');
     const cbSubEl = cbOverlay.querySelector('[data-cb-sub]');
     let cbLastFocused = null;
+    let cbVariant = 'callback';
+
+    /* ------------------------------------------------------------------
+       Where call-back requests go. Paste the access key from web3forms.com
+       (free, one field, no account needed beyond confirming your email).
+       Until this is filled in, submissions are NOT delivered anywhere.
+       ------------------------------------------------------------------ */
+    const WEB3FORMS_KEY = '';
+    const ENQUIRY_SUBJECT = {
+      callback: 'call back request',
+      contact: 'enquiry from a listing',
+      owner: 'property owner wants to list',
+    };
 
     const COPY = {
       callback: {
@@ -274,6 +287,7 @@
 
     const setCb = (open, variant = 'callback') => {
       if (open) {
+        cbVariant = variant;
         cbTitleEl.innerHTML = COPY[variant].title;
         cbSubEl.textContent = COPY[variant].sub;
         cbSubEl.hidden = !COPY[variant].sub;
@@ -326,26 +340,56 @@
       }
     });
 
-    cbForm.addEventListener('submit', (e) => {
+    cbForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const phone = cbPhone.value.trim();
       if (!/^[6-9]\d{9}$/.test(phone)) {
+        cbError.textContent = 'Please enter a valid 10-digit mobile number.';
         cbError.hidden = false;
         cbField.classList.add('invalid');
         cbPhone.focus();
         return;
       }
-      // No backend yet — swap this for a real POST when the endpoint exists.
-      // e.g. fetch('/api/callback', { method: 'POST', body: JSON.stringify({ phone, page: location.pathname }) })
+      if (cbForm.querySelector('[name="company"]').value) return; // honeypot: bot
+
       const submitBtn = cbForm.querySelector('.cb-submit');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending…';
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Request a call back';
+      cbError.hidden = true;
+
+      try {
+        if (!WEB3FORMS_KEY) {
+          // Not configured yet — say so loudly here rather than silently dropping it.
+          console.warn('[HomeKinds] WEB3FORMS_KEY is empty: this call-back request was NOT delivered.');
+        } else {
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY,
+              subject: `HomeKinds — ${ENQUIRY_SUBJECT[cbVariant] || 'call back request'}`,
+              from_name: 'HomeKinds website',
+              phone: `+91 ${phone}`,
+              enquiry_type: cbVariant,
+              stay: new URLSearchParams(location.search).get('stay') || '—',
+              page: location.pathname + location.search,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.success === false) throw new Error(data.message || 'Request failed');
+        }
         showStep(true);
         cbDoneStep.querySelector('[data-cb-dismiss]').focus();
-      }, 500);
+      } catch (err) {
+        // Never fake a confirmation — offer a route that definitely works.
+        cbError.innerHTML =
+          'Could not send just now. Please <a href="https://wa.me/917407595036">message us on WhatsApp</a> ' +
+          'or call <a href="tel:+917319079291">+91 73190 79291</a>.';
+        cbError.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Request a call back';
+      }
     });
 
     cbOverlay.addEventListener('keydown', (e) => {

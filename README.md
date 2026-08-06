@@ -61,9 +61,10 @@ Every push to `main` deploys.
 
 ## Known gaps
 
-- **The call-back form has no backend.** `js/main.js` fakes the submission; see the
-  comment in the `cbForm` submit handler for where a real `POST` goes. Until then the
-  "we'll get back to you within 24 hours" confirmation is not backed by anything.
+- **The call-back form needs an access key.** It posts to Web3Forms, which emails you
+  each request. Set `WEB3FORMS_KEY` near the top of the call-back block in `js/main.js`
+  — get the key free at web3forms.com. While it is empty, submissions are not delivered
+  and a warning is logged to the console.
 - **All 12 stays share one URL.** `details.html?stay=<slug>` is swapped in with
   JavaScript and canonicalises to `/details.html`, so search engines see one property,
   not twelve. Generating a static page per stay is the biggest remaining SEO win.

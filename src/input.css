@@ -1150,6 +1150,20 @@ body.has-bottom-bar {
   outline: none;
   box-shadow: none;
 }
+/* honeypot: invisible to people, tempting to bots */
+.cb-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.cb-error a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .cb-error {
   margin-top: 10px;
   font-size: 14px;
