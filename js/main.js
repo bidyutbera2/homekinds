@@ -299,15 +299,18 @@
       }
     };
 
-    document.querySelectorAll('[data-callback]').forEach((btn) =>
-      btn.addEventListener('click', () => setCb(true, 'callback'))
-    );
-    document.querySelectorAll('[data-contact]').forEach((btn) =>
-      btn.addEventListener('click', () => {
+    // Delegated so cards cloned at runtime (the "nearby" section) work too.
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-callback]')) {
+        setCb(true, 'callback');
+        return;
+      }
+      const trigger = e.target.closest('[data-contact]');
+      if (trigger) {
         setMenu(false); // in case it was opened from the mobile menu
-        setCb(true, btn.dataset.contact || 'contact');
-      })
-    );
+        setCb(true, trigger.dataset.contact || 'contact');
+      }
+    });
     cbCloseBtn.addEventListener('click', () => setCb(false));
     cbOverlay.querySelector('[data-cb-dismiss]').addEventListener('click', () => setCb(false));
     cbOverlay.addEventListener('click', (e) => {
@@ -456,6 +459,9 @@
     const countEl = document.getElementById('resultCount');
     const pillsEl = document.getElementById('activePills');
     const noResults = document.getElementById('noResults');
+    const nearbyEl = document.getElementById('nearby');
+    const nearbyGrid = document.getElementById('nearbyGrid');
+    const NEARBY_THRESHOLD = 6; // below this many results, suggest more stays
     const searchInput = document.getElementById('q');
     const dropdowns = [...document.querySelectorAll('.fdd')];
 
@@ -472,9 +478,9 @@
 
     const AREA_LABEL = (v) => v || 'All of Kolkata';
     const BUDGET_LABEL = {
-      '0-4000': 'Under ₹4,000',
-      '4000-8000': '₹4,000 – ₹8,000',
-      '8000-999999': 'Above ₹8,000',
+      '0-1800': 'Under ₹1,800',
+      '1800-2400': '₹1,800 – ₹2,400',
+      '2400-999999': 'Above ₹2,400',
     };
     const TYPE_LABEL = { pg: 'PG', hostel: 'Hostel', apartment: 'Apartment' };
     const GENDER_LABEL = { girls: 'Girls only', boys: 'Boys only', family: 'Families' };
@@ -558,6 +564,29 @@
       }
       noResults?.classList.toggle('hidden', n > 0);
       if (promo) promo.hidden = n === 0;
+
+      /* A thin result set gets a "more similar stays nearby" row: three of the
+         filtered-out stays, closest in price to what is on screen. */
+      if (nearbyEl && nearbyGrid) {
+        let picks = [];
+        if (n > 0 && n < NEARBY_THRESHOLD) {
+          const avg = ordered.reduce((t, c) => t + Number(c.dataset.price), 0) / n;
+          picks = cards
+            .filter((c) => !ordered.includes(c))
+            .sort((a, b) => Math.abs(a.dataset.price - avg) - Math.abs(b.dataset.price - avg))
+            .slice(0, 3);
+        }
+        nearbyGrid.innerHTML = '';
+        picks.forEach((c) => {
+          const clone = c.cloneNode(true);
+          clone.hidden = false;
+          clone.removeAttribute('data-stay'); // stays out of the filtered set
+          clone.removeAttribute('data-reveal');
+          clone.classList.add('revealed');
+          nearbyGrid.appendChild(clone);
+        });
+        nearbyEl.hidden = picks.length === 0;
+      }
 
       // pills
       if (pillsEl) {
@@ -713,6 +742,10 @@
     };
     document.getElementById('clearAll')?.addEventListener('click', clearAll);
     document.getElementById('clearAll2')?.addEventListener('click', clearAll);
+    document.getElementById('nearbyAll')?.addEventListener('click', () => {
+      clearAll();
+      document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     // live search without a page reload
     searchInput?.closest('form')?.addEventListener('submit', (e) => {
