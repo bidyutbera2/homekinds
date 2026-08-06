@@ -370,6 +370,21 @@
     setCb(false);
   }
 
+  /* ---------- hero search: the button reads "Explore all" until you type ----- */
+  const heroField = document.querySelector('.hero-search');
+  if (heroField) {
+    const heroInput = heroField.querySelector('input[type="search"]');
+    const heroBtn = heroField.querySelector('button[type="submit"]');
+    if (heroInput && heroBtn) {
+      const syncHeroBtn = () => {
+        const typing = document.activeElement === heroInput || heroInput.value.trim() !== '';
+        heroBtn.textContent = typing ? 'Search' : 'Explore all';
+      };
+      ['focus', 'blur', 'input'].forEach((ev) => heroInput.addEventListener(ev, syncHeroBtn));
+      syncHeroBtn();
+    }
+  }
+
   /* ---------- scroll reveal ---------- */
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reveal = (el) => el.classList.add('revealed');
@@ -569,7 +584,10 @@
          filtered-out stays, closest in price to what is on screen. */
       if (nearbyEl && nearbyGrid) {
         let picks = [];
-        if (n > 0 && n < NEARBY_THRESHOLD) {
+        if (n === 0) {
+          // nothing matched — show a broad selection instead of a dead end
+          picks = cards.slice(0, 9);
+        } else if (n < NEARBY_THRESHOLD) {
           const avg = ordered.reduce((t, c) => t + Number(c.dataset.price), 0) / n;
           picks = cards
             .filter((c) => !ordered.includes(c))
