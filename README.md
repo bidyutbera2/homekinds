@@ -61,10 +61,10 @@ Every push to `main` deploys.
 
 ## Known gaps
 
-- **The call-back form needs an access key.** It posts to Web3Forms, which emails you
-  each request. Set `WEB3FORMS_KEY` near the top of the call-back block in `js/main.js`
-  — get the key free at web3forms.com. While it is empty, submissions are not delivered
-  and a warning is logged to the console.
+- **Call-back requests go to Web3Forms**, which emails them to the address registered
+  there. The access key lives in `js/main.js` (`WEB3FORMS_KEY`) and is public by design.
+  Free tier: 250 submissions/month, 30 days of history, no dashboard — so don't delete
+  the emails.
 - **All 12 stays share one URL.** `details.html?stay=<slug>` is swapped in with
   JavaScript and canonicalises to `/details.html`, so search engines see one property,
   not twelve. Generating a static page per stay is the biggest remaining SEO win.
