@@ -24,8 +24,12 @@
       ticking = false;
     });
   };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  // /business has no sticky header; without this guard onScroll() would throw
+  // and take every block below it (including the call-back modal) down with it.
+  if (header) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
 
   /* ---------- full-page mobile menu (with focus trap) ---------- */
   const menuBtn = document.getElementById('menuBtn');
@@ -237,20 +241,19 @@
   }
 
   /* ==========================================================================
-     "Get a call back" modal
+     "Get a call back" — the form, and the modal that usually wraps it.
+
+     Everything up to the `if (cbOverlay)` guard is shared: /business renders
+     this exact form inline on the page, with no overlay around it.
      ========================================================================== */
-  const cbOverlay = document.getElementById('cbOverlay');
-  if (cbOverlay) {
-    const cbForm = document.getElementById('cbForm');
+  const cbForm = document.getElementById('cbForm');
+  if (cbForm) {
+    const cbOverlay = document.getElementById('cbOverlay'); // absent on /business
     const cbPhone = document.getElementById('cbPhone');
     const cbField = cbPhone.closest('.cb-field');
     const cbError = document.getElementById('cbError');
     const cbFormStep = document.getElementById('cbFormStep');
     const cbDoneStep = document.getElementById('cbDoneStep');
-    const cbCloseBtn = document.getElementById('cbClose');
-    const cbTitleEl = cbOverlay.querySelector('[data-cb-title]');
-    const cbSubEl = cbOverlay.querySelector('[data-cb-sub]');
-    let cbLastFocused = null;
     let cbVariant = 'callback';
 
     /* ------------------------------------------------------------------
@@ -265,71 +268,10 @@
       owner: 'property owner wants to list',
     };
 
-    const COPY = {
-      callback: {
-        title: 'Get a call back',
-        sub: 'Leave your number and our team will call you to help you find the right stay.',
-      },
-      contact: {
-        title: 'Need help choosing or booking? Let’s talk.',
-        sub: '',
-      },
-      owner: {
-        title: 'List your property with HomeKinds',
-        sub: 'Tell us where your property is and our team will visit, verify and photograph it — free. You only meet tenants we have already screened.',
-      },
-    };
-
     const showStep = (done) => {
       cbFormStep.hidden = done;
       cbDoneStep.hidden = !done;
     };
-
-    const setCb = (open, variant = 'callback') => {
-      if (open) {
-        cbVariant = variant;
-        cbTitleEl.innerHTML = COPY[variant].title;
-        cbSubEl.textContent = COPY[variant].sub;
-        cbSubEl.hidden = !COPY[variant].sub;
-      }
-      cbOverlay.classList.toggle('open', open);
-      cbOverlay.setAttribute('aria-hidden', String(!open));
-      document.body.classList.toggle('cb-open', open);
-      cbOverlay.querySelectorAll(FOCUSABLE).forEach((el) => {
-        if (open) el.removeAttribute('tabindex');
-        else el.setAttribute('tabindex', '-1');
-      });
-      if (open) {
-        const from = document.activeElement;
-        cbLastFocused = from && from !== document.body ? from : null;
-        showStep(false);
-        cbForm.reset();
-        cbError.hidden = true;
-        cbField.classList.remove('invalid');
-        setTimeout(() => cbPhone.focus(), 80);
-      } else if (cbLastFocused) {
-        cbLastFocused.focus();
-        cbLastFocused = null;
-      }
-    };
-
-    // Delegated so cards cloned at runtime (the "nearby" section) work too.
-    document.addEventListener('click', (e) => {
-      if (e.target.closest('[data-callback]')) {
-        setCb(true, 'callback');
-        return;
-      }
-      const trigger = e.target.closest('[data-contact]');
-      if (trigger) {
-        setMenu(false); // in case it was opened from the mobile menu
-        setCb(true, trigger.dataset.contact || 'contact');
-      }
-    });
-    cbCloseBtn.addEventListener('click', () => setCb(false));
-    cbOverlay.querySelector('[data-cb-dismiss]').addEventListener('click', () => setCb(false));
-    cbOverlay.addEventListener('click', (e) => {
-      if (!e.target.closest('.cb-panel')) setCb(false);
-    });
 
     // digits only, and clear the error as soon as it's valid
     cbPhone.addEventListener('input', () => {
@@ -379,7 +321,8 @@
           if (!res.ok || data.success === false) throw new Error(data.message || 'Request failed');
         }
         showStep(true);
-        cbDoneStep.querySelector('[data-cb-dismiss]').focus();
+        // The modal has a "Done" button to land on; the inline form does not.
+        (cbDoneStep.querySelector('[data-cb-dismiss]') || cbDoneStep).focus?.();
       } catch (err) {
         // Never fake a confirmation — offer a route that definitely works.
         cbError.innerHTML =
@@ -392,26 +335,95 @@
       }
     });
 
-    cbOverlay.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        setCb(false);
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const items = [...cbOverlay.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    });
+    /* ---------- modal plumbing (every page except /business) ---------- */
+    if (cbOverlay) {
+      const cbCloseBtn = document.getElementById('cbClose');
+      const cbTitleEl = cbOverlay.querySelector('[data-cb-title]');
+      const cbSubEl = cbOverlay.querySelector('[data-cb-sub]');
+      let cbLastFocused = null;
 
-    setCb(false);
+      const COPY = {
+        callback: {
+          title: 'Get a call back',
+          sub: 'Leave your number and our team will call you to help you find the right stay.',
+        },
+        contact: {
+          title: 'Need help choosing or booking? Let’s talk.',
+          sub: '',
+        },
+        owner: {
+          title: 'List your property with HomeKinds',
+          sub: 'Tell us where your property is and our team will visit, verify and photograph it — free. You only meet tenants we have already screened.',
+        },
+      };
+
+      const setCb = (open, variant = 'callback') => {
+        if (open) {
+          cbVariant = variant;
+          cbTitleEl.innerHTML = COPY[variant].title;
+          cbSubEl.textContent = COPY[variant].sub;
+          cbSubEl.hidden = !COPY[variant].sub;
+        }
+        cbOverlay.classList.toggle('open', open);
+        cbOverlay.setAttribute('aria-hidden', String(!open));
+        document.body.classList.toggle('cb-open', open);
+        cbOverlay.querySelectorAll(FOCUSABLE).forEach((el) => {
+          if (open) el.removeAttribute('tabindex');
+          else el.setAttribute('tabindex', '-1');
+        });
+        if (open) {
+          const from = document.activeElement;
+          cbLastFocused = from && from !== document.body ? from : null;
+          showStep(false);
+          cbForm.reset();
+          cbError.hidden = true;
+          cbField.classList.remove('invalid');
+          setTimeout(() => cbPhone.focus(), 80);
+        } else if (cbLastFocused) {
+          cbLastFocused.focus();
+          cbLastFocused = null;
+        }
+      };
+
+      // Delegated so cards cloned at runtime (the "nearby" section) work too.
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-callback]')) {
+          setCb(true, 'callback');
+          return;
+        }
+        const trigger = e.target.closest('[data-contact]');
+        if (trigger) {
+          setMenu(false); // in case it was opened from the mobile menu
+          setCb(true, trigger.dataset.contact || 'contact');
+        }
+      });
+      cbCloseBtn.addEventListener('click', () => setCb(false));
+      cbOverlay.querySelector('[data-cb-dismiss]').addEventListener('click', () => setCb(false));
+      cbOverlay.addEventListener('click', (e) => {
+        if (!e.target.closest('.cb-panel')) setCb(false);
+      });
+
+      cbOverlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setCb(false);
+          return;
+        }
+        if (e.key !== 'Tab') return;
+        const items = [...cbOverlay.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+
+      setCb(false);
+    }
   }
 
   /* ---------- hero search: the button reads "Explore all" until you type ----- */

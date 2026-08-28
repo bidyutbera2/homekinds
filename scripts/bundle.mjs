@@ -9,6 +9,7 @@ const SHIP = [
   'index.html',
   'listing.html',
   'details.html',
+  'business.html',
   'robots.txt',
   'sitemap.xml',
   'site.webmanifest',
