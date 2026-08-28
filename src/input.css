@@ -1332,14 +1332,15 @@ body.menu-open {
   gap: 14px;
   margin-top: 22px;
   padding: 14px 16px;
-  border: 1px solid #dfdfdf;
+  border: 1px solid #e85d3d;
   border-radius: 18px;
-  background: #f9f9f9;
+  background: #e85d3d;
+  color: #fff;
   transition: border-color 0.3s ease, background 0.3s ease;
 }
 .biz-row:hover {
-  border-color: #e85d3d;
-  background: #fff;
+  border-color: #d14a2b;
+  background: #d14a2b;
 }
 .biz-ic {
   display: grid;
@@ -1348,8 +1349,8 @@ body.menu-open {
   height: 40px;
   flex-shrink: 0;
   border-radius: 12px;
-  background: rgba(232, 93, 61, 0.1);
-  color: #e85d3d;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 .biz-lbl {
   display: block;
@@ -1357,18 +1358,34 @@ body.menu-open {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #8d8d8d;
+  color: #fff;
 }
 .biz-val {
   display: block;
   margin-top: 1px;
   font-size: 18px;
   font-weight: 700;
-  color: #1c1c1c;
+  color: #fff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The website card is now the primary action here, so WhatsApp and the
+   call-back submit drop to the site's secondary (outline) treatment.
+   Scoped to .biz-panel — the modal on every other page keeps its filled
+   buttons, since .cb-wa and .cb-submit are shared. */
+.biz-panel .cb-wa,
+.biz-panel .cb-submit {
+  background: #fff;
+  border: 1px solid #e85d3d;
+  color: #e85d3d;
+}
+.biz-panel .cb-wa:hover,
+.biz-panel .cb-submit:hover {
+  background: #e85d3d;
+  color: #fff;
+}
+
 /* No heading inline, so the WhatsApp button carries the top edge of the block.
    In the modal the title is still first, so .cb-wa keeps its own 24px there. */
 #cbFormStep > .cb-wa:first-child {
